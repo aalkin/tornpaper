@@ -1,0 +1,23 @@
+This is a generated file for the l3build validation system.
+Don't change this file in any respect.
+============================================================
+TEST 1: -draftmode of the engine: nothing is written
+============================================================
+Package tornpaper Info: Draft mode: plain vector rims are drawn, and no pictures are made.
+tornpaper: new object 1 (all, vector, 17.2700x16.2200)
+wd 49.14328pt, ht 25.4716pt, dp 20.67168pt
+folder: no
+============================================================
+============================================================
+TEST 2: final wins over the class: the spec file is written, the size is the same
+============================================================
+\g__tornpaper_grain_tornpaper-grain.jpg/483.69684pt_box=\box...
+<tornpaper-grain.jpg, id=5, 1505.625pt x 847.165pt>
+File: tornpaper-grain.jpg Graphic file (type jpg)
+<use tornpaper-grain.jpg>
+Package luatex.def Info: tornpaper-grain.jpg  used on input line ....
+(luatex.def)             Requested size: 483.69684pt x 272.15833pt.
+tornpaper: new object 2 (all, vector, 17.2700x16.2200)
+wd 49.14328pt, ht 25.4716pt, dp 20.67168pt
+folder: yes
+============================================================

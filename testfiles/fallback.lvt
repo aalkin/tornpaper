@@ -1,0 +1,23 @@
+\input{regression-test}
+\documentclass{article}
+\usepackage{tornpaper}
+\input{tp-test}
+\AddToHook{enddocument/end}{\END}
+\begin{document}
+\START
+\TEST{a missing picture does not stop the build}{%
+  \tornbox{one}\par
+  \tornbox{one}\par
+  \tornbox[width=40mm]{two}\par
+}
+\TEST{never: nothing is missed}{\tornbox[images=never, width=50mm]{three}\par}
+\TEST{required}{\tornbox[images=required, width=60mm]{four}}
+% the closing warning names the page a piece is shipped on, not the page it
+% was built on, and the shipped folders that were searched
+\newsavebox\Kept
+\TEST{a box used later; one never used}{%
+  \global\sbox\Kept{\tornbox[width=45mm, shipped images={one,two}]{five}}%
+  \setbox0\hbox{\tornbox[width=55mm]{six}}}
+\newpage
+\leavevmode\usebox\Kept
+\end{document}

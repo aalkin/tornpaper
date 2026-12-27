@@ -1,0 +1,88 @@
+This is a generated file for the l3build validation system.
+Don't change this file in any respect.
+============================================================
+TEST 1: one object for one piece
+============================================================
+\g__tornpaper_grain_tornpaper-grain.jpg/483.69684pt_box=\box...
+<tornpaper-grain.jpg, id=4, 1505.625pt x 847.165pt>
+File: tornpaper-grain.jpg Graphic file (type jpg)
+<use tornpaper-grain.jpg>
+Package luatex.def Info: tornpaper-grain.jpg  used on input line ....
+(luatex.def)             Requested size: 483.69684pt x 272.15833pt.
+tornpaper: new object 1 (all, vector, 40.0000x20.0000)
+============================================================
+============================================================
+TEST 2: one more for another colour
+============================================================
+tornpaper: new object 2 (all, vector, 40.0000x20.0000)
+============================================================
+============================================================
+TEST 3: boxes share too
+============================================================
+tornpaper: new object 3 (all, vector, 40.0000x16.2200)
+wd 113.81102pt, ht 25.4716pt, dp 20.67168pt
+wd 113.81102pt, ht 25.4716pt, dp 20.67168pt
+============================================================
+============================================================
+TEST 4: torn content: under and over
+============================================================
+tornpaper: new object 4 (under, vector, 30.0000x20.0000)
+tornpaper: new object 5 (over, vector, 30.0000x20.0000)
+wd 85.35826pt, ht 56.9055pt, dp 0.0pt
+wd 85.35826pt, ht 56.9055pt, dp 0.0pt
+============================================================
+============================================================
+TEST 5: image options are part of what is stored
+============================================================
+<example-image.pdf, id=11, 321.2pt x 240.9pt>
+File: example-image.pdf Graphic file (type pdf)
+<use example-image.pdf>
+Package luatex.def Info: example-image.pdf  used on input line ....
+(luatex.def)             Requested size: 321.19922pt x 240.8994pt.
+tornpaper: new object 6 (all, vector, 40.0000x20.0000)
+File: example-image.pdf Graphic file (type pdf)
+<use example-image.pdf>
+Package luatex.def Info: example-image.pdf  used on input line ....
+(luatex.def)             Requested size: 240.89922pt x 240.8994pt.
+tornpaper: new object 7 (all, vector, 40.0000x20.0000)
+File: example-image.pdf Graphic file (type pdf)
+<use example-image.pdf>
+Package luatex.def Info: example-image.pdf  used on input line ....
+(luatex.def)             Requested size: 321.19922pt x 240.8994pt.
+tornpaper: new object 8 (all, vector, 40.0000x20.0000)
+File: example-image.pdf Graphic file (type pdf)
+<use example-image.pdf>
+Package luatex.def Info: example-image.pdf  used on input line ....
+(luatex.def)             Requested size: 240.89922pt x 240.8994pt.
+tornpaper: new object 9 (all, vector, 40.0000x16.2200)
+wd 113.81102pt, ht 25.4716pt, dp 20.67168pt
+============================================================
+============================================================
+TEST 6: and so are picture and width of the grain
+============================================================
+\g__tornpaper_grain_example-image-a.png/483.69684pt_box=\box...
+<example-image-a.png, id=18, 401.5pt x 301.125pt>
+File: example-image-a.png Graphic file (type png)
+<use example-image-a.png>
+Package luatex.def Info: example-image-a.png  used on input line ....
+(luatex.def)             Requested size: 483.69684pt x 362.79553pt.
+tornpaper: new object 10 (all, vector, 40.0000x20.0000)
+\g__tornpaper_grain_example-image-a.png/56.9055pt_box=\box...
+File: example-image-a.png Graphic file (type png)
+<use example-image-a.png>
+Package luatex.def Info: example-image-a.png  used on input line ....
+(luatex.def)             Requested size: 56.9055pt x 42.67642pt.
+tornpaper: new object 11 (all, vector, 40.0000x20.0000)
+tornpaper: new object 12 (all, vector, 40.0000x20.0000)
+============================================================
+============================================================
+TEST 7: a wrong width
+============================================================
+! Package tornpaper Error: The 'grain width' 0pt is not positive; 170mm is used.
+Type <return> to continue.
+ ...                                              
+l. ......ong width}{\Piece[grain width=0pt]{\Rect}}
+LaTeX does not know anything more about this error, sorry.
+Try typing <return> to proceed.
+If that doesn't work, type X <return> to quit.
+============================================================

@@ -1,0 +1,16 @@
+This is a generated file for the l3build validation system.
+Don't change this file in any respect.
+============================================================
+TEST 1: the option of the class: nothing is written or missed
+============================================================
+Package tornpaper Info: Draft mode: plain vector rims are drawn, and no pictures are made.
+tornpaper: new object 1 (all, vector, 17.2700x16.2200)
+folder: no
+============================================================
+============================================================
+TEST 2: required: no error
+============================================================
+tornpaper: new object 2 (all, vector, 60.0000x16.2200)
+============================================================
+[1
+] (draft.aux)

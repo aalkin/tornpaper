@@ -1,0 +1,35 @@
+\input{regression-test}
+\documentclass{article}
+\usepackage{tornpaper}
+% The command lines for Windows and for other systems, with the system faked;
+% nothing is run.
+\directlua{
+  tornpaper.script = function() return "C:/TeX Live/scripts/tornpaper.py" end
+  function show(system)
+    local real = os.type
+    os.type = system
+    texio.write_nl(system .. " run: "
+      .. tornpaper.shellline("python", "my folder", "0123"))
+    texio.write_nl(system .. " print: "
+      .. tornpaper.command("python3", "my folder"))
+    texio.write_nl(system .. " print: "
+      .. tornpaper.command("C:/Program Files/python.exe", "x"))
+    os.type = real
+  end
+  function folder(system, name)
+    local real = os.type
+    os.type = system
+    texio.write_nl(system .. " folder: " .. tornpaper.folder(name, "my job"))
+    os.type = real
+  end
+  tornpaper.outputdir = function() return nil end}
+\begin{document}
+\START
+\TEST{command lines}{%
+  \directlua{show("windows") show("unix")}}
+\TEST{image folder}{%
+  \directlua{
+    folder("windows", "")
+    folder("windows", "C:" .. string.char(92) .. "paper")
+    folder("unix", "a/b")}}
+\END

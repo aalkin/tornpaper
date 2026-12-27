@@ -1,0 +1,34 @@
+\input{regression-test}
+\documentclass{article}
+\usepackage{tornpaper}
+\input{tp-test}
+\tornpapersetup{images=never}
+\begin{document}
+\START
+\TEST{one line: padding and a strut around it}{\Size{\tornbox{word}}}
+\TEST{baseline}{%
+  \Size{\tornbox[baseline=first, width=40mm]{a\par b}}
+  \Size{\tornbox[baseline=center, width=40mm]{a\par b}}
+  \Size{\tornbox[baseline=bottom, width=40mm]{a\par b}}}
+\TEST{padding}{\Size{\tornbox[padding=2mm]{word}}}
+\TEST{width}{\Size{\tornbox[width=50mm]{word}}}
+\TEST{natural width of paragraphs is limited by the line}{%
+  \Size{\tornbox{A long line of text that has to be broken because it is much
+    longer than the line of this page is wide, and then some more.}}}
+\TEST{content that is torn has no padding and no strut}{%
+  \Size{\tornbox[clip content]{\rule{30mm}{20mm}}}}
+% not inside \TEST: verbatim text must not be read as an argument
+\BEGINTEST{environment with verbatim and a list}
+\setbox0\vbox{\begin{tornpaperbox}[width=60mm]
+\verb|a_b#c|
+\begin{verbatim}
+%$&{
+\end{verbatim}
+\begin{itemize}\item one\end{itemize}
+\end{tornpaperbox}}
+\typeout{done}
+\ENDTEST
+\TEST{a box inside a box}{\Size{\tornbox[width=60mm]{\tornbox{in}}}}
+\TEST{paper colour of the content that is torn}{%
+  \Size{\tornbox[clip content, color=red]{x}}}
+\END

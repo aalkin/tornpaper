@@ -1,0 +1,15 @@
+\input{regression-test}
+\documentclass{article}
+\usepackage{tornpaper}
+\input{tp-test}
+\tornpapersetup{images=never}
+\def\Rect{(0,0) rectangle (40,20)}
+\begin{document}
+\START
+\TEST{all}{\Piece{\Rect}\Describe}
+\TEST{none}{\Piece[torn=none]{\Rect}\Describe}
+\TEST{left and right}{\Piece[torn={left,right}]{\Rect}\Describe}
+\TEST{bottom}{\Piece[torn=bottom]{\Rect}\Describe}
+\TEST{cut segments}{\Piece[cut segments={1,4}]{\Rect}\Describe}
+\TEST{both together}{\Piece[torn={top,bottom}, cut segments=1]{\Rect}\Describe}
+\END

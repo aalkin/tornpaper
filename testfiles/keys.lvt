@@ -1,0 +1,30 @@
+\input{regression-test}
+\documentclass{article}
+\usepackage{tornpaper}
+\input{tp-test}
+\ExplSyntaxOn
+\cs_new_protected:Npn \Show
+  {
+    \iow_term:x { torn=[\tl_to_str:N \l__tornpaper_torn_tl]~cut=[\clist_use:Nn \l__tornpaper_cut_clist {,}] }
+    \iow_term:x { rim=\dim_use:N \l__tornpaper_rim_dim \c_space_tl rough=\fp_use:N \l__tornpaper_rough_fp \c_space_tl fibres=\fp_use:N \l__tornpaper_fibres_fp }
+    \iow_term:x { shadow=\bool_if:NTF \l__tornpaper_shadow_bool {on}{off}~(\dim_use:N \l__tornpaper_sdx_dim,\dim_use:N \l__tornpaper_sdy_dim,\dim_use:N \l__tornpaper_sblur_dim,\fp_use:N \l__tornpaper_salpha_fp) }
+    \iow_term:x { grain=\l__tornpaper_grain_tl \c_space_tl seed=\int_use:N \l__tornpaper_seed_int \c_space_tl dpi=\int_use:N \l__tornpaper_dpi_int }
+    \iow_term:x { python=\l__tornpaper_python_tl \c_space_tl images=\l__tornpaper_images_tl \c_space_tl baseline=\l__tornpaper_baseline_tl }
+  }
+\ExplSyntaxOff
+\begin{document}
+\START
+\TEST{defaults}{\Show}
+\TEST{setup and style}{%
+  \tornpapersetup{seed=5, rim width=2mm}%
+  \DeclareTornPaperStyle{strip}{torn={top,bottom}, shadow=false, shadow shift={1mm,-2mm},
+    cut segments={1,3}, grain=0.5}%
+  \tornpapersetup{style=strip}%
+  \Show
+}
+\TEST{keys are local to a group}{\Show}
+\TEST{unknown side}{\tornpapersetup{torn={top,upper}}}
+\TEST{unknown style}{\tornpapersetup{style=nosuch}}
+\TEST{unknown value}{\tornpapersetup{images=sometimes}}
+\TEST{resolution is limited}{\Piece[images=never, resolution=10]{(0,0) rectangle (20,10)}}
+\END

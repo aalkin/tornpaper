@@ -1,0 +1,85 @@
+This is a generated file for the l3build validation system.
+Don't change this file in any respect.
+============================================================
+TEST 1: rectangle: segment 2 is the top
+============================================================
+\g__tornpaper_grain_tornpaper-grain.jpg/483.69684pt_box=\box...
+<tornpaper-grain.jpg, id=4, 1505.625pt x 847.165pt>
+File: tornpaper-grain.jpg Graphic file (type jpg)
+<use tornpaper-grain.jpg>
+Package luatex.def Info: tornpaper-grain.jpg  used on input line ....
+(luatex.def)             Requested size: 483.69684pt x 272.15833pt.
+tornpaper: new object 1 (all, vector, 40.0000x20.0000)
+size 40.00 x 20.00, segments 1=straight 2=torn 3=straight 4=straight
+============================================================
+============================================================
+TEST 2: polygon
+============================================================
+tornpaper: new object 2 (all, vector, 30.0000x30.0000)
+size 30.00 x 30.00, segments 1=straight 2=straight 3=torn 4=torn 5=straight
+============================================================
+============================================================
+TEST 3: the same polygon clockwise: numbers follow the path
+============================================================
+size 30.00 x 30.00, segments 1=straight 2=torn 3=torn 4=straight 5=straight
+============================================================
+============================================================
+TEST 4: circle: partly torn segments
+============================================================
+tornpaper: new object 3 (all, vector, 30.0000x30.0000)
+size 30.00 x 30.00, segments 1=partly 2=partly 3=straight 4=straight
+============================================================
+============================================================
+TEST 5: curve
+============================================================
+tornpaper: new object 4 (all, vector, 40.0000x15.0000)
+size 40.00 x 15.00, segments 1=partly 2=straight
+============================================================
+============================================================
+TEST 6: rounded corners
+============================================================
+tornpaper: new object 5 (all, vector, 40.0000x20.0000)
+size 40.00 x 20.00, segments 1=straight 2=partly 3=torn 4=partly 5=straight 6=straight 7=straight 8=straight
+============================================================
+============================================================
+TEST 7: rotated and scaled scope
+============================================================
+tornpaper: new object 6 (all, vector, 20.0000x40.0000)
+size 20.00 x 40.00, segments 1=straight 2=straight 3=torn 4=straight
+============================================================
+============================================================
+TEST 8: the picture is as large as the path
+============================================================
+wd 113.81042pt, ht 56.90521pt, dp 0.0pt
+wd 113.81042pt, ht 56.90521pt, dp 0.0pt
+============================================================
+============================================================
+TEST 9: open path
+============================================================
+Package tornpaper Warning: The path is open on line ...; it is closed with a straight line.
+tornpaper: new object 7 (all, vector, 30.0000x20.0000)
+size 30.00 x 20.00, segments 1=straight 2=straight 3=torn
+============================================================
+============================================================
+TEST 10: several parts
+============================================================
+Package tornpaper Warning: The path has several parts on line ...; only the longest one is torn.
+tornpaper: new object 8 (all, vector, 30.0000x20.0000)
+size 30.00 x 20.00, segments 1=straight 2=torn 3=straight 4=straight
+============================================================
+============================================================
+TEST 11: no area
+============================================================
+Package tornpaper Warning: The path of \tornpaper encloses no area; nothing is drawn on line ....
+============================================================
+============================================================
+TEST 12: outside a picture
+============================================================
+! Package tornpaper Error: \tornpaper works only inside a tikzpicture on line .... In an axis of pgfplots, put it into \pgfplotsextra.
+Type <return> to continue.
+ ...                                              
+l. ......0\hbox{\tornpaper (0,0) rectangle (4,2);}}
+LaTeX does not know anything more about this error, sorry.
+Try typing <return> to proceed.
+If that doesn't work, type X <return> to quit.
+============================================================

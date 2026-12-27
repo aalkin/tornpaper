@@ -1,0 +1,841 @@
+% The manual of tornpaper.  Build with: lualatex -shell-escape tornpaper
+\documentclass[a4paper]{article}
+\usepackage[margin=25mm]{geometry}
+\usepackage{tornpaper}
+\usepackage{fancyvrb,booktabs,array,longtable,luacode}
+\usepackage[hidelinks, pdftitle={tornpaper: torn paper for LaTeX},
+  pdfauthor={Anton Alkin}]{hyperref}
+
+\definecolor{brick}{RGB}{190,44,36}
+\definecolor{ochre}{RGB}{236,180,40}
+\definecolor{sea}{RGB}{36,92,150}
+\definecolor{ink}{RGB}{40,40,46}
+\definecolor{leaf}{RGB}{62,110,70}
+
+% An example: its code on the left, what it gives on the right.
+\newenvironment{example}
+  {\VerbatimEnvironment\begin{VerbatimOut}{\jobname.ex}}
+  {\end{VerbatimOut}\showexample}
+\newcommand\showexample{%
+  \par\addvspace{\bigskipamount}\noindent
+  \begin{minipage}[c]{0.58\linewidth}
+    \VerbatimInput[fontsize=\footnotesize]{\jobname.ex}
+  \end{minipage}\hfill
+  \begin{minipage}[c]{0.38\linewidth}
+    \centering\input{\jobname.ex}
+  \end{minipage}\par\addvspace{\bigskipamount}}
+% the same with the result under the code, for wide ones
+\newenvironment{wideexample}
+  {\VerbatimEnvironment\begin{VerbatimOut}{\jobname.ex}}
+  {\end{VerbatimOut}\showwideexample}
+\newcommand\showwideexample{%
+  \par\addvspace{\medskipamount}%
+  \VerbatimInput[fontsize=\footnotesize, xleftmargin=1em]{\jobname.ex}
+  \par\medskip\noindent\hfil\input{\jobname.ex}\par\addvspace{\bigskipamount}}
+
+\newcommand\meta[1]{\textlangle\textit{#1}\textrangle}
+\newcommand\marg[1]{\texttt{\{}\meta{#1}\texttt{\}}}
+\newcommand\oarg[1]{\texttt{[}\meta{#1}\texttt{]}}
+% \code{file}{start of the line}: where a function is in the source, looked up
+% at each build.  A function ends before the first line that is indented less
+% than its body, or with 'end' in the column of its start.
+\begin{luacode*}
+function codelines(file, start)
+  local path = kpse.find_file(file, file:match("%.lua$") and "lua" or "tex")
+    or "../" .. file
+  local n, first, last, indent = 0, nil, nil, nil
+  for line in io.lines(path) do
+    n = n + 1
+    if not first then
+      local a = line:match("^%s*()")
+      if line:sub(a, a + #start - 1) == start then first, last, indent = n, n, a end
+    elseif line:find("%S") then
+      if line:match("^%s*()") <= indent then
+        if line:match("^%s*end%s*$") then last = n end
+        break
+      end
+      last = n
+    end
+  end
+  if not first then tex.error("no '" .. start .. "' in " .. file) return end
+  tex.sprint("lines~" .. first .. "--" .. last)
+end
+\end{luacode*}
+\newcommand\lualines[1]{\directlua{codelines("tornpaper.lua", "\luaescapestring{#1}")}}
+\newcommand\pylines[1]{\directlua{codelines("tornpaper.py", "\luaescapestring{#1}")}}
+\newcommand\code[2][local function ]{\texttt{#2}, \lualines{#1#2(}}
+\newcommand\pycode[1]{{\def\_{\string_}\texttt{#1}, \pylines{def #1(}}}
+\newcommand\cs[1]{\texttt{\textbackslash #1}}
+\newcommand\key[1]{\texttt{#1}}
+
+\title{\textsf{tornpaper}\\[1ex]\large Torn paper for any \LaTeX\ document}
+\author{Anton Alkin\\[0.5ex]\small\url{https://github.com/aalkin/tornpaper}}
+\date{Version 0.2.0, 2026-12-27}
+
+\begin{document}
+\maketitle
+\thispagestyle{empty}
+
+% ----------------------------------------------------------------- gallery
+\begin{center}
+\begin{tikzpicture}[x=1mm, y=1mm]
+  \tornpaper[color=brick] (0,62) rectangle (74,108);
+  \node[white, font=\sffamily\bfseries\LARGE] at (37,85) {Torn paper};
+  \tornpaper[color=ochre, seed=4] (105,85) circle (23);
+  \tornpaper[color=sea, seed=2] (137,62) -- (156,108) -- (160,64) -- cycle;
+  \tornpaper[color=leaf, torn=top, seed=3] (0,20) .. controls (20,55) and (45,30)
+    .. (66,52) -- (66,20) -- cycle;
+  \tornpaper[color=ink, seed=5] (78,22) -- (118,18) -- (112,52) -- (82,56) -- cycle;
+  \tornpaper[image=example-image-a, seed=6] (125,20) rectangle (160,52);
+\end{tikzpicture}
+
+\bigskip
+\tornbox[width=62mm]{A note on a torn sheet: the box takes its size from what
+  it holds.}\qquad\quad
+\tornbox[clip content, torn=bottom]{%
+  \begin{minipage}{52mm}\ttfamily\footnotesize\setlength\parindent{0pt}\leftskip=1em\relax
+  \strut\$ make check\\ running 8 tests\\ boxes \dotfill ok\\ \ hash \dotfill ok\\
+  path \dotfill ok\\ \ sides \dotfill ok\\ \ reuse \dotfill ok\strut
+  \end{minipage}}
+\end{center}
+
+\bigskip
+\setcounter{tocdepth}{1}
+% a tight list, so that it shares the first page with the pictures
+\makeatletter
+\renewcommand*\l@section{\@dottedtocline{1}{0em}{1.8em}}
+\makeatother
+\tableofcontents
+\clearpage
+
+% ------------------------------------------------------------------ what
+\section{What it is}
+
+\textsf{tornpaper} draws a shape, or the sheet under a piece of text, as torn
+paper: a flat colour or a picture with a grain, a pale frayed rim where it was
+torn, loose fibres, and a soft shadow. Edges that were cut stay straight.
+The sizes of rim, fibres and grain are those of paper: they are the same on a
+small label and on a full page.
+
+It was first made for a slide theme, which needed an element of torn paper of a
+fixed size. A piece is therefore made for one size and does not stretch; this is
+an accepted limitation (see section~\ref{sec:limits}). The package suits slides,
+posters, and handouts for role-playing games: a letter, a scrap of a map, or a
+whole page torn from a book.
+
+It needs \textbf{Lua\LaTeX}; other engines get an error. It loads
+\textsf{graphicx}, \textsf{xcolor}, \textsf{tikz} and \textsf{varwidth}.
+
+\section{Installation and shell escape}
+
+\texttt{l3build install} puts the files into your own TeX tree; a copy of
+\texttt{tornpaper.sty}, \texttt{tornpaper.lua}, \texttt{tornpaper.py} and
+\texttt{tornpaper-grain.jpg} beside the document works too.
+
+The rim and the shadow of each piece are pictures. They are made by
+\texttt{tornpaper.py}, which needs Python~3 (nothing beyond its standard
+library) and Ghostscript. There are two ways to run it.
+
+\begin{description}
+\item[During the build:] \texttt{lualatex -shell-escape file}. The pictures of
+  a new piece are made at its first use and are used in the same run.
+\item[By hand:] build without shell escape. The package draws a plain vector
+  rim, and at the end it prints one warning and the command to run once, for
+  example
+\begin{Verbatim}[fontsize=\footnotesize, xleftmargin=1em]
+python3 -I '/path/to/tornpaper.py' 'tornpaper-file'
+\end{Verbatim}
+  Run it where you run \texttt{lualatex}, then build again.
+\end{description}
+
+The warning also lists the pieces that have no pictures, at most ten of them:
+the size of each in millimetres and the first page of the PDF that shows it (or
+the input line, for a box that is built but never shown). If there are shipped
+folders (see below), it names those that were searched.
+
+\begin{Verbatim}[fontsize=\footnotesize, xleftmargin=1em]
+Package tornpaper Warning: 2 piece(s) of torn paper have no pictures;
+a plain vector rim was drawn:
+  80 x 6 mm, first on page 2
+  40 x 16.2 mm, first on page 3
+\end{Verbatim}
+
+
+This differs from \textsf{minted}: the helper of \textsf{minted} is on the list
+of programs that \TeX\ Live trusts under its restricted shell escape, and this
+script is not. So the pictures need \texttt{-shell-escape} or one run by hand.
+\texttt{-shell-escape} lets a document run any program: use it only for
+documents you trust.
+
+The pictures stay in the folder \texttt{tornpaper-\meta{jobname}} (in the output
+directory, if the build has one). A file name there is a hash of the outline
+and of all settings that change the picture, so only new or changed pieces are
+made. Keep the folder with the sources, under version control if you like:
+then your co-authors need neither shell escape nor Python. Pictures of pieces
+that are gone are not deleted; remove the folder to start afresh. The folder also
+holds the small spec files \texttt{.tpd} from which the pictures were made; a
+build with the pictures there does not need them.
+
+The package and the script were tested on macOS only; Windows and Linux are
+untested. On Windows the program is often called \texttt{python} and not
+\texttt{python3}: set \key{python=python}. Write folder names with forward
+slashes.
+
+\subsection{Draft mode}
+
+In draft mode the package makes nothing: it writes no files and no folder,
+does not start Python, and does not look for pictures. Every piece is drawn
+with the plain vector rim and without grain; its size is that of the final
+document, so lines and pages break alike. There is no warning about missing
+pictures, only a note in the log, and \key{images=required} raises no error.
+Draft mode is on
+
+\begin{itemize}
+\item with the option \texttt{draft} of the document class or of the package.
+  \verb|\usepackage[final]{tornpaper}| switches it off again if only the class
+  has \texttt{draft};
+\item in a run with \texttt{lualatex -draftmode}, which writes no PDF. In a
+  build of several runs, use it for all but the last one: the pictures are then
+  made once, when the sizes of all boxes are settled.
+\end{itemize}
+
+A picture of your own, given by \key{image} or as the content of a box, follows
+the draft mode of \textsf{graphicx}: with \texttt{draft} in the class it is an
+empty frame.
+
+\subsection{Shipping the pictures with a theme or a package}
+
+A theme (e.g.\ a \textsf{beamer} theme) or a package that draws torn pieces can
+bring their pictures along.
+Its users then need neither shell escape nor Python. As the author, do this
+once.
+
+\begin{enumerate}
+\item Build the demo of the theme with \texttt{-shell-escape} and with this in
+  its preamble, after the theme is loaded:
+\begin{Verbatim}[fontsize=\footnotesize]
+\tornpapersetup{shipped images=, image folder=mytheme-paper}
+\end{Verbatim}
+  The empty \key{shipped images} makes sure that all pictures are made here,
+  also those that an installed copy of the theme already has.
+\item Put the folder \texttt{mytheme-paper} beside the file of the theme. Only
+  the PNG files are needed: build into an empty folder, so that it holds no old
+  pictures, and delete the \texttt{.tpd} files.
+\item Set this in the theme:
+\begin{Verbatim}[fontsize=\footnotesize]
+\tornpapersetup{shipped images=mytheme-paper}
+\end{Verbatim}
+\end{enumerate}
+
+\key{shipped images} takes a list of folders. Each use adds to the list, so a
+theme and a document can both give some; an empty value clears it. A piece is
+looked for first in the \key{image folder} of the document, then in each
+shipped folder in turn. A folder is found as \TeX\ finds a graphic: beside the
+document, beside a theme in \texttt{TEXINPUTS} or in an installed tree, or by
+its full path. The rim and the shadow of a piece must be in the same folder.
+A piece that is not found is made, or drawn as a vector rim, as usual. Nothing
+is written into a shipped folder.
+
+There is one limit. The name of a picture is a hash of the outline and of the
+settings, so a picture is found only for the same size, seed and settings. A
+theme whose pieces grow with the page ships pictures for each page size and
+aspect ratio that it supports; for other sizes they are made anew, or the
+vector rim is drawn. The same holds for pieces whose size follows from their
+text. Make the pictures again if a new version of \textsf{tornpaper} no longer
+finds them.
+
+% ------------------------------------------------------------------ paths
+\section{Shapes: \texttt{\textbackslash tornpaper}}
+
+\noindent\cs{tornpaper}\oarg{keys} \meta{TikZ path}\texttt{;}
+
+\smallskip\noindent
+Inside a \texttt{tikzpicture}, draws the closed path as torn paper. Any path
+that TikZ can make will do, with any options and transformations: rectangles,
+polygons, circles, curves, rounded corners, plots. Nodes are not part of the
+paper; place them after it.
+
+\begin{example}
+\begin{tikzpicture}
+  \tornpaper[color=brick]
+    (0,0) rectangle (4,2.5);
+  \node[white] at (2,1.25) {a label};
+\end{tikzpicture}
+\end{example}
+
+\begin{example}
+\begin{tikzpicture}
+  \tornpaper[color=ochre, seed=7]
+    (0,0) circle (1.6);
+\end{tikzpicture}
+\end{example}
+
+\begin{example}
+\begin{tikzpicture}[rotate=8]
+  \tornpaper[color=sea]
+    (0,0) .. controls (1,2) and (3,2)
+    .. (4,1.2) -- (3.6,-0.4) -- cycle;
+\end{tikzpicture}
+\end{example}
+
+The units of the picture are those of the path. With \texttt{x=} and
+\texttt{y=} a path can be given in fractions of the width and height that it
+is to fill:
+
+\begin{example}
+\begin{tikzpicture}[x=\linewidth, y=25mm]
+  \tornpaper[color=ochre]
+    (0,0) -- (1,0.1) --
+    (0.9,1) -- (0.05,0.9) -- cycle;
+\end{tikzpicture}
+\end{example}
+
+The paper stays close to the path: the tear moves the edge by a few
+millimetres at most, less on small pieces and at sharp points. The size of the
+picture is that of the path; the edge, the rim and the shadow may reach a
+little beyond it. A path with several parts gives a warning and only the
+longest part is drawn; an open path gives a warning and is closed.
+
+\subsection{Which edges are torn}
+
+\key{torn} names the sides that are torn: \key{all}, \key{none}, or a list of
+\key{top}, \key{bottom}, \key{left} and \key{right}. An edge belongs to the
+side that it faces, so this works for any shape.
+
+\begin{example}
+\begin{tikzpicture}
+  \tornpaper[color=leaf,
+      torn={top,right}]
+    (0,0) rectangle (4,2.5);
+\end{tikzpicture}
+\end{example}
+
+\key{cut segments} is for exact control: the listed segments of the path stay
+straight. Segments are counted from~1 as they are written; the line that
+\texttt{cycle} adds is one of them. TikZ draws a \texttt{rectangle} from its
+first corner as left, top, right, bottom; a \texttt{circle} has four
+quarters, counted counter-clockwise from the rightmost point.
+
+\begin{example}
+\begin{tikzpicture}
+  \tornpaper[color=leaf,
+      cut segments={1,2}]
+    (0,0) -- (4,0) -- (4,2.5)
+    -- (2,1.8) -- (0,2.5) -- cycle;
+\end{tikzpicture}
+\end{example}
+
+\subsection{The rim}
+
+\begin{example}
+\begin{tikzpicture}[y=1cm]
+  \tornpaper[color=ink, rim width=0.4mm,
+      roughness=0.5, fibres=0]
+    (0,0) rectangle (4,1.3);
+  \tornpaper[color=ink, rim width=2.5mm,
+      roughness=1.8, fibres=3]
+    (0,-1.9) rectangle (4,-0.6);
+\end{tikzpicture}
+\end{example}
+
+\subsection{Other fills and grain}
+
+\begin{example}
+\begin{tikzpicture}
+  \tornpaper[image=example-image-b]
+    (0,0) rectangle (4,2.5);
+\end{tikzpicture}
+\end{example}
+
+\begin{example}
+\begin{tikzpicture}
+  \tornpaper[color=brick, grain=false]
+    (0,0) rectangle (1.8,2);
+  \tornpaper[color=brick, grain=true]
+    (2.2,0) rectangle (4,2);
+\end{tikzpicture}
+\end{example}
+
+A picture given by \key{image} covers the whole piece and keeps its
+proportions; it is centred and its overhang is cut off. \key{image options} is
+passed to \cs{includegraphics} for this picture, to take another part of it
+(\texttt{trim}, \texttt{clip}, \texttt{viewport}), another page of a PDF
+(\texttt{page}) or to turn it (\texttt{angle}). What is left after these covers
+the piece.
+
+\begin{example}
+\begin{tikzpicture}
+  \tornpaper[image=example-image-4x3,
+      image options={
+        trim=0 0 80 0, clip}]
+    (0,0) rectangle (4,2.5);
+\end{tikzpicture}
+\end{example}
+
+The grain is a neutral grey multiplied onto the fill, so any colour works; it
+also makes the colour a little darker (white becomes a light grey). A bright
+colour, such as a yellow, can look mottled and darker than asked for:
+\key{grain=0.5} keeps it brighter.
+
+\begin{example}
+\begin{tikzpicture}
+  \tornpaper[color=yellow]
+    (0,0) rectangle (1.8,2);
+  \tornpaper[color=yellow, grain=0.5]
+    (2.2,0) rectangle (4,2);
+\end{tikzpicture}
+\end{example}
+
+The grain alone, on a flat area with straight edges:
+
+\begin{example}
+\begin{tikzpicture}
+  \tornpaper[color=leaf, images=never,
+      torn=none, shadow=false]
+    (0,0) rectangle (4,2);
+\end{tikzpicture}
+\end{example}
+
+The grain picture \texttt{tornpaper-grain.jpg} is not a photograph: a short
+program computed it from random noise of three sizes (clouds, mottling and
+tooth), fine speckle and some 9000 short curved strokes for fibres.
+
+\paragraph{Your own grain.} \key{grain image} takes another picture in its place, a
+PNG or any other file that \cs{includegraphics} reads. \key{grain width} is
+the width that this picture covers on the paper, 170\,mm by default. The picture
+is repeated as often as the piece needs, mirrored each time, so its edges need
+not fit each other. It is multiplied onto the fill: white leaves the colour as it
+is, darker greys darken it, and a coloured picture tints it. A light picture works
+best; the one of the package has a mean of about 90\,\% white and a width of 1500
+pixels. The pictures of rim and shadow do not depend on the grain, so none have to
+be made again.
+\begin{Verbatim}[fontsize=\footnotesize, xleftmargin=1em]
+\tornpapersetup{grain image=my-grain.png, grain width=120mm}
+\end{Verbatim}
+The width alone changes the scale of a grain, here of the one of the package:
+
+\begin{example}
+\begin{tikzpicture}
+  \tornpaper[color=ochre]
+    (0,0) rectangle (1.8,2);
+  \tornpaper[color=ochre,
+      grain width=50mm]
+    (2.2,0) rectangle (4,2);
+\end{tikzpicture}
+\end{example}
+
+% ------------------------------------------------------------------ boxes
+\section{Text and pictures: \texttt{\textbackslash tornbox}}
+
+\noindent\cs{tornbox}\oarg{keys}\marg{content}\\
+\cs{begin}\texttt{\{tornpaperbox\}}\oarg{keys} \dots\
+\cs{end}\texttt{\{tornpaperbox\}}
+
+\smallskip\noindent
+A sheet sized from its content plus \key{padding} (6\,mm), or of a given
+\key{width}. It is a box like any other: it stands in running text or, after
+\cs{par}, between paragraphs. The environment may hold paragraphs, lists and
+verbatim text. Without \key{width} the content takes its natural width, at
+most that of the line.
+
+\begin{example}
+Words\quad\tornbox[color=ochre!50,
+  padding=4mm]{on paper}\quad in a line.
+\end{example}
+
+\begin{example}
+\begin{tornpaperbox}[width=55mm]
+  A first paragraph.
+
+  \begin{itemize}
+    \item and a list
+  \end{itemize}
+\end{tornpaperbox}
+\end{example}
+
+\begin{example}
+\tornbox[color=ink, text color=white,
+  width=45mm]{\sffamily\bfseries
+  White on ink}
+\end{example}
+
+\paragraph{Baseline.} With \key{baseline=first} (the default) the baseline of
+the box is that of the first line of its content, so sheets side by side are
+aligned at the top when their first lines are alike. \key{center} centres the
+sheet on the line, \key{bottom} puts its lower edge on the baseline. The
+width, height and depth that \TeX\ sees are those of the sheet without rim and
+shadow; leave some room around it. A box that holds only a picture sits high
+beside boxes with text under \key{first}, as its first line is the picture: use
+\key{baseline=center} for it.
+
+\paragraph{Room for text.} The rim lies inside the path, so text near an edge
+can end up on it. From the path, rim and tear reach inwards up to about four
+times the \key{rim width} (5\,mm by default, 7.6\,mm for
+\key{rim width=1.9mm}), in rare places a little further; with torn content
+about 3\,mm more. Keep text that far from a torn edge. The \key{padding} of a
+box (6\,mm) does this for the default rim.
+
+\subsection{Torn content}
+
+With \key{clip content} the content itself is torn off: it is clipped to the
+paper and the rim lies over it. This suits screenshots and excerpts. There is
+no padding then, and the tear only goes inwards, so it removes a few
+millimetres of the content on each torn side.
+
+\begin{example}
+\tornbox[clip content, width=55mm]{%
+  \includegraphics[width=\linewidth]
+    {example-image}}
+\end{example}
+
+\begin{example}
+\tornbox[clip content, torn=bottom]{%
+ \begin{minipage}{50mm}
+  An excerpt that goes on and on,
+  so that its end is torn away. It
+  goes on for a few lines more, and
+  the last of them is half lost.
+  And this one too.
+ \end{minipage}}
+\end{example}
+
+A box inside a box takes the settings of the outer one, except \key{width},
+\key{padding} and \key{clip content}.
+
+% ----------------------------------------------------------------- styles
+\section{Defaults and styles}
+
+\noindent\cs{tornpapersetup}\marg{keys} sets keys until the end of the group.
+\par\noindent\cs{DeclareTornPaperStyle}\marg{name}\marg{keys} names a set of keys, used
+with \key{style=}\meta{name}.
+
+\begin{example}
+\DeclareTornPaperStyle{strip}{
+  torn={left,right}, color=ochre,
+  padding=3mm, width=50mm}
+\tornbox[style=strip]{a strip of tape}
+\end{example}
+
+% ------------------------------------------------------------------- keys
+\section{Keys}
+
+\begingroup\small
+\begin{longtable}{@{}>{\ttfamily}p{33mm}>{\ttfamily}p{30mm}p{80mm}@{}}
+\toprule
+\normalfont Key & \normalfont Default & Meaning \\
+\midrule\endhead
+color & cream; white for torn content & fill, any \textsf{xcolor} expression \\
+text color & \normalfont (as around) & colour of the content of a box \\
+image & \normalfont none & a picture as the fill (or a box's background) \\
+image options & \normalfont none & passed to \cs{includegraphics} for
+  \key{image} \\
+grain & auto & \texttt{true}, \texttt{false}, or a strength from 0 to 1;
+  \texttt{auto} is on for colour fills and off for pictures and torn content \\
+grain image & tornpaper-grain.jpg & a picture to use as the grain; an empty value
+  gives the default again \\
+grain width & 170mm & the width that the grain picture covers \\
+torn & all & \texttt{all}, \texttt{none}, or a list of sides \\
+cut segments & \normalfont none & numbers of path segments that stay straight
+  (a box: 1~left, 2~top, 3~right, 4~bottom) \\
+rim width & 1.25mm & mean width of the pale rim; it varies along the edge \\
+rim color & {\normalfont RGB} 244,241,233 & colour of the rim; a new colour
+  means new pictures \\
+roughness & 1 & factor of the tear \\
+fibres & 1 & factor of the number of loose fibres \\
+shadow & true & \\
+shadow shift & \{0.9mm,-1.4mm\} & where the shadow falls, on the page \\
+shadow blur & 1.3mm & softness of the shadow \\
+shadow opacity & 0.42 & \\
+seed & 1 & another number, another tear; pieces of the same shape and seed
+  are alike \\
+resolution & 300 & of the rim pictures, in dpi (50 to 1200); 220 gives smaller
+  files \\
+image folder & tornpaper-\meta{job} & where the pictures are; inside the output
+  directory unless the path is absolute \\
+shipped images & \normalfont none & folders with ready pictures, shipped by a
+  theme (e.g.\ a \textsf{beamer} theme) or a package; each use adds to the list, an empty value clears it \\
+images & auto & \texttt{never}: vector rim, no files, no warning;
+  \texttt{required}: a missing picture is an error \\
+python & python3 & the program that runs the script (its name or path, no
+  options) \\
+style & & a declared style \\
+\midrule\pagebreak
+\multicolumn{3}{@{}l}{Boxes only}\\
+\midrule
+padding & 6mm; 0 for torn content & between content and edge \\
+width & \normalfont natural & width of the sheet \\
+baseline & first & \texttt{first}, \texttt{center} or \texttt{bottom} \\
+clip content & false & the content is torn off \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+% ---------------------------------------------------------------- design
+\section{Design}
+
+\subsection{From the path to the page}
+
+\begin{enumerate}
+\item Lua takes the path from TikZ and samples it at even steps.
+\item It moves the samples in and out with noise. The result is the torn
+  outline: the outer edge of the paper, the inner edge of the rim, the middle
+  between the two, and the loose fibres.
+\item The outline and the settings are written as text, the \emph{spec}. The
+  MD5 sum of this text is the name of the piece; here it is called
+  \meta{name}.
+\item If \meta{name}\texttt{-rim.png} (the pale paper only) and
+  \meta{name}\texttt{-shadow.png} exist, they are used. If not, the spec is
+  saved as \meta{name}\texttt{.tpd}, and the Python script draws the pictures
+  from it, with masks made by Ghostscript.
+\item The piece is stored once in the PDF, as a form object, however often it
+  is used.
+\end{enumerate}
+
+All geometry is computed in Lua, in one place; the script only paints. The fill
+is not in the pictures, so another colour needs no new ones. The script can also
+be run by itself: \texttt{python3 tornpaper.py }\meta{folder} makes all pictures
+that are missing there.
+
+The algorithms are named below, each with its function and the lines of the code.
+These are in \texttt{tornpaper.lua}, except in the section on the pictures. The line numbers are those of version 0.2.0.
+
+\subsection{Sampling the path}
+
+The path is taken after TikZ has applied all options and transformations, and
+is converted to millimetres.
+
+\begin{itemize}
+\item \emph{Flattening of B\'ezier curves} (\code{flatten}). A curve is replaced
+  by chords, at equal steps of its parameter, with its points computed in the
+  Bernstein form. The number of chords is the length of the control polygon
+  divided by 0.9\,mm, at least four.
+\item \emph{Shoelace formula} (\code[function ]{M.edges}). The sign of the
+  enclosed area tells which way the path runs; a clockwise path is reversed.
+\item \emph{Normal position} (\code{prepare}). The path is moved so that its
+  bounding box starts at the origin, and rounded to 0.01\,mm. A shape therefore
+  gives the same pictures wherever it stands.
+\item \emph{Uniform sampling by arc length} (\code{sample}). Each straight edge is
+  divided into equal steps, as close to 0.3\,mm as its length allows. Every
+  corner of the path is a sample.
+\item A sample knows its distance~$s$ along the outline, the direction that
+  points out of the paper (the normal), and whether its edge is torn.
+\item \emph{Moving average} (\code{smooth}). The normals are averaged over six
+  samples (about 1.8\,mm) to each side, so that the tear goes smoothly around a
+  corner.
+\end{itemize}
+
+The samples are even in length, not in the parameter of the path, because the
+noise is measured in millimetres of edge: a circle, a polygon and a plot are
+torn alike, however they were written. The step of 0.3\,mm is just fine enough
+for the smallest noise, 0.5\,mm.
+
+\subsection{The noise}
+
+The tear is one-dimensional \emph{value noise} along the outline
+(\code{noise}). For a feature size~$L$ the
+outline of length~$P$ is divided into $n=\max(3,\mathrm{round}(P/L))$ cells.
+Each cell border~$i$ has a random value $h(i)$ between $-1$ and~$1$, and between
+two borders the values are blended with the \emph{smoothstep} polynomial~$w$:
+\[
+  \nu(s) = \bigl(1-w(f)\bigr)\,h(i \bmod n) + w(f)\,h\bigl((i+1) \bmod n\bigr),
+  \qquad w(f)=3f^2-2f^3,
+\]
+where $i$ is the whole part and $f$ the fraction of $sn/P$. As there is a whole
+number of cells and the count starts again after the last one, the noise closes
+without a seam where the outline ends.
+
+One layer of noise looks like a wave, not like a tear, so several are added, each
+with its own seed. This is \emph{fractal noise}, a sum of octaves, here with sizes
+and strengths chosen by eye (\code[function ]{M.outline}):
+
+\begin{center}
+\begin{tabular}{@{}l*5{>{\raggedleft\arraybackslash}p{9mm}}@{}}
+\toprule
+\multicolumn{6}{@{}l}{Tear of the outer edge (times \key{roughness})}\\
+feature size (mm) & 31 & 9.3 & 2.9 & 1.05 & 0.5 \\
+largest shift (mm) & 1.7 & 0.85 & 0.40 & 0.20 & 0.13 \\
+\midrule
+\multicolumn{6}{@{}l}{Rim, around 1.25\,mm
+  (in proportion to \key{rim width})}\\
+feature size (mm) & 23 & 6.7 & 2.1 & 1.3 & 0.55 \\
+largest change (mm) & 2.0 & 0.85 & 0.30 & 0.28 & 0.16 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The large layers give the course of the tear, the small ones its raggedness.
+The rim has layers of its own, so it is wide in some places and nearly gone in
+others, as in real paper. Three steps keep small and pointed pieces whole, and
+one makes the file smaller:
+
+\begin{itemize}
+\item \emph{Soft clipping} (\code{limit}). Tear and rim are limited in proportion to the area of the piece divided
+  by the length of its outline. The limit is approached gradually, since a hard
+  one would leave straight stretches.
+\item \emph{Sharp corners} (\code{tips}). Near a corner sharper than $75^\circ$ the inner edge stays close to the
+  tip.
+\item \emph{Loop removal by segment intersection} (\code{unloop}). Small loops,
+  which an edge moved inwards forms at corners, are found where two segments
+  of the edge cross, and are cut out.
+\item \emph{Douglas--Peucker simplification} (\code[function ]{M.simplify}). The
+  edge of the fill under the rim keeps only the points that matter by more than
+  0.04\,mm.
+\end{itemize}
+
+\subsection{The hash behind the noise}
+
+The random values $h(i)$ come from a small \emph{multiply--xorshift hash} of the
+package (\code{hash}), not from a random number generator. For the cell border~$i$ and the seed~$k$ of a
+layer it computes, with unsigned 32-bit integers,
+\[
+\begin{array}{l}
+  x \leftarrow 374761393\,i + 668265263\,k \\
+  x \leftarrow \bigl(x \oplus (x \gg 13)\bigr)\cdot 1274126177 \\
+  x \leftarrow x \oplus (x \gg 16)
+\end{array}
+\]
+($\oplus$ is the exclusive or, $\gg$ a shift to the right). The lowest 24 bits
+of~$x$, scaled to the range from $-1$ to~$1$, are $h(i)$. The factors are primes, the
+first two taken from \textsf{xxHash};
+multiplying and shifting spreads a change of one bit over the whole number, so
+neighbouring borders and neighbouring seeds get unrelated values. The loose
+fibres are placed with the same function.
+
+\paragraph{This custom hash is required for stability.} No random number
+generator, such as \texttt{math.random} or \cs{pgfmathrandom}, may take its place. The
+name of a picture is an MD5 sum that covers the \emph{torn} outline, and the noise
+decides that outline. If a single random value came out differently, the outline
+would be another one, and so would the name: the pictures that exist would not
+be found. With values that change from run to run, every build would make all
+pictures again, and a build without shell escape would never show them. With
+values that differ between machines, shipped pictures would be useless. The noise
+must therefore be the same in every run and on every machine. A generator does
+not ensure this; the hash does:
+
+\begin{itemize}
+\item \emph{No history.} The value of a generator depends on how many numbers
+  were drawn before it. A piece added on page~1, or another package that draws a
+  number, would change all pieces after it. The hash depends on $i$ and~$k$ only.
+\item \emph{No platform.} The \texttt{math.random} of Lua~5.3 takes its numbers
+  from the C~library, which differs between systems, and Lua\TeX\ puts a
+  generator of its own in its place. The hash uses integer arithmetic alone,
+  which is exact and the same everywhere.
+\item \emph{No side effect.} A document that uses random numbers itself keeps
+  them: the package neither draws from the generators of Lua and TikZ nor sets
+  their seeds.
+\end{itemize}
+
+For the same reason the function and the numbers in this section are part of
+the format of the pictures. A change to any of them gives all pieces new names.
+
+\paragraph{What the hash does not cover.} From the noise to the outline the
+computation uses floating-point numbers; the spec holds them rounded to
+0.001\,mm. In rare cases a system with another mathematical library could round
+a last digit differently and so arrive at another name. The piece is then made
+again; nothing worse happens. The script uses Python's own seeded generator, the
+\emph{Mersenne Twister}, for the speckle inside the rim. This affects neither outline nor name: the same spec
+gives the same files with the same versions of Python and Ghostscript, and
+other versions may differ in the speckle.
+
+\subsection{The pictures}
+
+The script \texttt{tornpaper.py} draws the outlines with Ghostscript and works out
+the pixels of the rim from them (\pycode{make\_rim}).
+
+\begin{itemize}
+\item \emph{Gaussian blur without pixels} (\pycode{soft}). The soft edges of
+  shadow and rim are strokes of falling width along the outline. Their greys
+  follow the error function, which is the profile of a blurred straight edge.
+\item \emph{Value noise in the plane}, with \emph{bilinear interpolation}
+  (\pycode{noise}). It frays the inner edge of the rim and makes the paper
+  slightly cloudy.
+\end{itemize}
+
+\subsection{The vector rim}
+
+Without pictures the same outlines are drawn as vectors:
+
+\begin{example}
+\begin{tikzpicture}
+  \tornpaper[color=brick]
+    (0,0) rectangle (4,1.5);
+  \tornpaper[color=brick, images=never]
+    (0,-2.2) rectangle (4,-0.7);
+\end{tikzpicture}
+\end{example}
+
+\noindent The upper piece has its pictures, the lower one is the fallback. It
+reads as torn paper at a glance; close up its rim is two clean polygons.
+
+In a tagged PDF (\cs{DocumentMetadata}\texttt{\{tagging=on\}}) the paper is
+marked as an artifact and the content of a box is tagged as usual. A TikZ
+picture still needs its own \texttt{alt} text.
+
+% ------------------------------------------------------------------ cost
+\section{Cost}
+
+Measured with \TeX\ Live 2026 on a 14-core Mac, pages of
+$254\times143$\,mm with two pieces each ($150\times143$ and $96\times98$\,mm),
+against the same pages with flat polygons; median of three runs.
+
+\begin{center}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+& \multicolumn{2}{c}{1 page} & \multicolumn{2}{c}{25 pages} \\
+& time & PDF & time & PDF \\
+\midrule
+flat fills & 0.52\,s & 6\,kB & 0.75\,s & 41\,kB \\
+torn paper, pictures there & 0.93\,s & 646\,kB & 1.05\,s & 655\,kB \\
+torn paper, pictures made & 2.71\,s & & 2.84\,s & \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The pictures are stored once, so further pages add little. Most of the size
+is the rim pictures and the grain (134\,kB); with \key{resolution=220} the
+25 pages take 466\,kB. Making the pictures of one piece takes about 0.2\,s for
+$20\times10$\,mm, 0.6\,s for $112\times60$\,mm, 1.2\,s for
+$160\times150$\,mm and 2.5\,s for an A4 sheet.
+
+% ---------------------------------------------------------------- limits
+\section{Limits}\label{sec:limits}
+
+\begin{itemize}
+\item Lua\LaTeX\ only.
+\item A path has one part. There are no holes, and no pair of pieces whose
+  torn edges fit each other.
+\item The paper does not stretch: a piece of another size is another piece,
+  with its own pictures. A box whose content changes while you write gets new
+  pictures each time, and the old files stay in the folder.
+\item Pieces do not break across pages.
+\item In an axis of \textsf{pgfplots}, \cs{tornpaper} must stand in
+  \cs{pgfplotsextra}\marg{code}.
+\item Rim and shadow reach a few millimetres beyond the sheet. A container
+  that clips its content cuts them off unless it has some padding.
+\item \texttt{opacity} or \texttt{blend mode} set around \cs{tornpaper} apply
+  to the piece as a whole.
+\item \textsf{beamer} works, also with notes on a second screen. Where
+  covered content is shown transparent, the fill turns pale but the pictures of
+  rim and shadow, like other pictures, do not.
+\item Rotating a picture with \texttt{transform canvas}, or the box with
+  \cs{rotatebox}, turns the shadow along.
+\item Output was checked with poppler, Ghostscript and macOS Quartz. It was
+  not checked with Acrobat, browser viewers or in print.
+\item Tested on macOS only; Windows and Linux are untested.
+\end{itemize}
+
+\section{Related work}
+
+\emph{Torn paper with matching torn edges} by Jose Luis Diaz
+(\url{https://texample.net/torn-paper}) is a TikZ example. Its tears are simpler, but they can
+match each other and stretch with the shape, and it works with TikZ alone,
+without external tools.
+
+\section{About this package}
+
+The source is on GitHub, \url{https://github.com/aalkin/tornpaper}. Please report
+faults and wishes there.
+
+This package was developed with the help of an AI assistant (Claude by
+Anthropic); the author directed and reviewed the work and is responsible for it.
+\end{document}

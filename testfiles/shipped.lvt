@@ -1,0 +1,72 @@
+\input{regression-test}
+\documentclass{article}
+\usepackage{tornpaper}
+\input{tp-test}
+\directlua{shipped = require("tp-shipped")
+  for _, f in ipairs({ "ship-a", "ship-b", "ship c", "ship-d", "own",
+      "tornpaper-shipped" }) do shipped.clear(f) end}
+\ExplSyntaxOn
+% \Put{folder}{keys of the box}{kinds}: pictures for the box of this width
+\cs_new_protected:Npn \Put #1#2#3
+  {
+    \setbox0\hbox{\tornbox[images=never, width=#2]{x}}
+    \lua_now:e
+      { shipped.put("#1", "\g_tornpaper_last_hash_tl", #3) }
+  }
+\cs_new_protected:Npn \List #1
+  { \iow_term:x { \lua_now:e { tex.sprint(-2, shipped.list("#1")) } } }
+\cs_new_protected:Npn \Folders
+  {
+    \iow_term:x
+      { shipped:~[\clist_use:Nn \l__tornpaper_shipped_clist {|}] }
+  }
+% how many pieces have no pictures; forgotten then, as the closing warning
+% would print the path of the script, which depends on the machine
+\cs_new_protected:Npn \Missing
+  {
+    \iow_term:x { missing:~\prop_count:N \g__tornpaper_missing_prop }
+    \prop_gclear:N \g__tornpaper_missing_prop
+  }
+\ExplSyntaxOff
+\newcommand\Sheet[2][]{\setbox0\hbox{\tornbox[width=#2,#1]{x}}}
+\AddToHook{enddocument/end}{\END}
+\begin{document}
+\START
+\TEST{append, duplicates, groups, clear}{%
+  \Folders
+  \tornpapersetup{shipped images={one, two}}\Folders
+  {\tornpapersetup{shipped images={two,my three}}\Folders
+   \tornpapersetup{shipped images=}\Folders}%
+  \Folders
+  \tornpapersetup{shipped images={}}\Folders
+}
+\TEST{found in a shipped folder}{%
+  \Put{ship-a}{31mm}{"rim", "shadow"}
+  \Sheet[shipped images=ship-a]{31mm}
+  \List{ship-a}
+  \List{tornpaper-shipped}
+}
+\TEST{required is satisfied}{\Sheet[shipped images=ship-a, images=required]{31mm}}
+\TEST{rim and shadow from one folder}{%
+  \Put{ship-b}{32mm}{"rim"}
+  \Put{ship c}{32mm}{"rim", "shadow"}
+  \Sheet[shipped images={ship-b,ship c}]{32mm}
+  \List{ship-b}
+}
+\TEST{no shadow: the rim is enough}{%
+  \Put{ship-d}{33mm, shadow=false}{"rim"}
+  \Sheet[shipped images=./ship-d/, shadow=false]{33mm}
+}
+\TEST{the image folder comes first}{%
+  \Put{own}{31mm}{"rim", "shadow"}
+  \Sheet[image folder=own, shipped images=ship-a]{31mm}
+}
+\TEST{not found: as without the key}{%
+  \Sheet{34mm}
+  \Sheet[shipped images={ship-a,nowhere}]{34mm}
+  \List{ship-a}
+  \List{nowhere}
+  \List{tornpaper-shipped}
+  \Missing
+}
+\end{document}

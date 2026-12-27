@@ -1,0 +1,72 @@
+This is a generated file for the l3build validation system.
+Don't change this file in any respect.
+============================================================
+TEST 1: defaults
+============================================================
+torn=[all=true,] cut=[]
+rim=3.55658pt rough=1 fibres=1
+shadow=on (2.56073pt,-3.98337pt,3.69885pt,0.42)
+grain=auto seed=1 dpi=300
+python=python3 images=auto baseline=first
+============================================================
+============================================================
+TEST 2: setup and style
+============================================================
+torn=[top=true,bottom=true,] cut=[1,3]
+rim=5.69054pt rough=1 fibres=1
+shadow=off (2.84526pt,-5.69054pt,3.69885pt,0.42)
+grain=0.5 seed=5 dpi=300
+python=python3 images=auto baseline=first
+============================================================
+============================================================
+TEST 3: keys are local to a group
+============================================================
+torn=[all=true,] cut=[]
+rim=3.55658pt rough=1 fibres=1
+shadow=on (2.56073pt,-3.98337pt,3.69885pt,0.42)
+grain=auto seed=1 dpi=300
+python=python3 images=auto baseline=first
+============================================================
+============================================================
+TEST 4: unknown side
+============================================================
+! Package tornpaper Error: Unknown side 'upper' in 'torn'. Use all, none, or a list of top, bottom, left, right.
+Type <return> to continue.
+ ...                                              
+l. ......n side}{\tornpapersetup{torn={top,upper}}}
+LaTeX does not know anything more about this error, sorry.
+Try typing <return> to proceed.
+If that doesn't work, type X <return> to quit.
+============================================================
+============================================================
+TEST 5: unknown style
+============================================================
+! Package tornpaper Error: The style 'nosuch' is not declared (\DeclareTornPaperStyle).
+Type <return> to continue.
+ ...                                              
+l. ......nown style}{\tornpapersetup{style=nosuch}}
+LaTeX does not know anything more about this error, sorry.
+Try typing <return> to proceed.
+If that doesn't work, type X <return> to quit.
+============================================================
+============================================================
+TEST 6: unknown value
+============================================================
+! LaTeX Error: Key 'tornpaper/images' accepts only a fixed set of choices.
+For immediate help type H <return>.
+ ...                                              
+l. ...... value}{\tornpapersetup{images=sometimes}}
+The key 'tornpaper/images' only accepts predefined values, and 'sometimes' is not one of these.
+============================================================
+============================================================
+TEST 7: resolution is limited
+============================================================
+Package tornpaper Warning: The resolution 10 is outside 50 to 1200 dpi; 50 is used.
+\g__tornpaper_grain_tornpaper-grain.jpg/483.69684pt_box=\box...
+<tornpaper-grain.jpg, id=4, 1505.625pt x 847.165pt>
+File: tornpaper-grain.jpg Graphic file (type jpg)
+<use tornpaper-grain.jpg>
+Package luatex.def Info: tornpaper-grain.jpg  used on input line ....
+(luatex.def)             Requested size: 483.69684pt x 272.15833pt.
+tornpaper: new object 1 (all, vector, 20.0000x10.0000)
+============================================================

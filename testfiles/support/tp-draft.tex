@@ -1,0 +1,3 @@
+% is the image folder there?
+\newcommand\Folder[1]{%
+  \typeout{folder: \directlua{tex.sprint(lfs.isdir("#1") and "yes" or "no")}}}

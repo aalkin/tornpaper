@@ -1,0 +1,19 @@
+This is a generated file for the l3build validation system.
+Don't change this file in any respect.
+============================================================
+TEST 1: command lines
+============================================================
+windows run: ""python" -I "C:/TeX Live/scripts/tornpaper.py" "my folder" 0123"
+windows print: python3 -I "C:/TeX Live/scripts/tornpaper.py" "my folder"
+windows print: "C:/Program Files/python.exe" -I "C:/TeX Live/scripts/tornpaper.py" "x"
+unix run: 'python' -I 'C:/TeX Live/scripts/tornpaper.py' 'my folder' 0123
+unix print: python3 -I 'C:/TeX Live/scripts/tornpaper.py' 'my folder'
+unix print: 'C:/Program Files/python.exe' -I 'C:/TeX Live/scripts/tornpaper.py' 'x'
+============================================================
+============================================================
+TEST 2: image folder
+============================================================
+windows folder: tornpaper-my_job
+windows folder: C:/paper
+unix folder: a/b
+============================================================

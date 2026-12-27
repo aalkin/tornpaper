@@ -1,0 +1,52 @@
+This is a generated file for the l3build validation system.
+Don't change this file in any respect.
+============================================================
+TEST 1: a missing picture does not stop the build
+============================================================
+\g__tornpaper_grain_tornpaper-grain.jpg/483.69684pt_box=\box...
+<tornpaper-grain.jpg, id=4, 1505.625pt x 847.165pt>
+File: tornpaper-grain.jpg Graphic file (type jpg)
+<use tornpaper-grain.jpg>
+Package luatex.def Info: tornpaper-grain.jpg  used on input line ....
+(luatex.def)             Requested size: 483.69684pt x 272.15833pt.
+tornpaper: new object 1 (all, vector, 17.2700x16.2200)
+tornpaper: new object 2 (all, vector, 40.0000x16.2200)
+============================================================
+============================================================
+TEST 2: never: nothing is missed
+============================================================
+tornpaper: new object 3 (all, vector, 50.0000x16.2200)
+============================================================
+============================================================
+TEST 3: required
+============================================================
+! Package tornpaper Error: The pictures of a piece are missing (images=required) on line .... Build with -shell-escape, or run:
+(tornpaper)                
+(tornpaper)                python3 -I './tornpaper.py' 'tornpaper-fallback'
+Type <return> to continue.
+ ...                                              
+l. ......ornbox[images=required, width=60mm]{four}}
+LaTeX does not know anything more about this error, sorry.
+Try typing <return> to proceed.
+If that doesn't work, type X <return> to quit.
+tornpaper: new object 4 (all, vector, 60.0000x16.2200)
+============================================================
+\Kept=\box...
+============================================================
+TEST 4: a box used later; one never used
+============================================================
+tornpaper: new object 5 (all, vector, 45.0000x16.2200)
+tornpaper: new object 6 (all, vector, 55.0000x16.2200)
+============================================================
+[1
+<./tornpaper-grain.jpg>] [2]
+Package tornpaper Warning: 5 piece(s) of torn paper have no pictures; a plain vector rim was drawn:
+(tornpaper)                  17.3 x 16.2 mm, first on page 1
+(tornpaper)                  40 x 16.2 mm, first on page 1
+(tornpaper)                  60 x 16.2 mm, first on page 1
+(tornpaper)                  45 x 16.2 mm, first on page 2
+(tornpaper)                  55 x 16.2 mm, from input line 20 (on no page)
+(tornpaper)                Shipped folders searched as well: one, two.
+(tornpaper)                Build with -shell-escape, or run the command(s) printed below once in the directory of the build and build again.
+ python3 -I './tornpaper.py' 'tornpaper-fallback'
+(fallback.aux)

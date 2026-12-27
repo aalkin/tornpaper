@@ -1,0 +1,25 @@
+% helpers of the tests
+\ExplSyntaxOn
+% what the last piece is made of
+\cs_new_protected:Npn \Describe
+  {
+    \iow_term:x
+      {
+        \lua_now:e
+          { tex.sprint(-2, tornpaper.describe("\g_tornpaper_last_hash_tl")) }
+      }
+  }
+\tl_new:N \l_tp_first_tl
+\cs_new_protected:Npn \Remember
+  { \tl_set_eq:NN \l_tp_first_tl \g_tornpaper_last_hash_tl }
+\cs_new_protected:Npn \Compare #1
+  {
+    \tl_if_eq:NNTF \l_tp_first_tl \g_tornpaper_last_hash_tl
+      { \iow_term:n { #1:~same~pictures } }
+      { \iow_term:n { #1:~other~pictures } }
+  }
+\ExplSyntaxOff
+\newcommand\Piece[2][]{%
+  \setbox0\hbox{\begin{tikzpicture}[x=1mm,y=1mm]\tornpaper[#1] #2;\end{tikzpicture}}}
+\newcommand\Size[1]{\setbox0\hbox{#1}%
+  \typeout{wd \the\wd0, ht \the\ht0, dp \the\dp0}}

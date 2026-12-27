@@ -1,0 +1,45 @@
+% tornpaper in a TikZ picture, as a small poster.  Build: lualatex -shell-escape tikz
+\documentclass{article}
+\usepackage[paperwidth=180mm, paperheight=240mm, margin=0pt]{geometry}
+\usepackage{tornpaper}
+\usepackage[hidelinks, pdftitle={tornpaper: a poster in TikZ},
+  pdfauthor={Anton Alkin}]{hyperref}
+\definecolor{brick}{RGB}{190,44,36}
+\definecolor{ochre}{RGB}{236,180,40}
+\definecolor{sea}{RGB}{36,92,150}
+\definecolor{ink}{RGB}{40,40,46}
+\definecolor{ground}{RGB}{226,224,218}
+% a style for the small labels
+\DeclareTornPaperStyle{label}{color=ochre, grain=0.6, rim width=0.9mm, seed=5}
+\pagestyle{empty}
+\parindent0pt
+\begin{document}
+\begin{tikzpicture}[x=1mm, y=1mm]
+  \useasboundingbox (0,0) rectangle (180,239);
+  \fill[ground] (0,0) rectangle (180,240);
+  % a sheet torn along one side only, running off the page
+  \tornpaper[color=brick, torn=bottom, seed=12]
+    (-8,184) -- (188,192) -- (188,248) -- (-8,248) -- cycle;
+  \node[white, font=\sffamily\bfseries\fontsize{40}{46}\selectfont]
+    at (90,216) {Paper Day};
+  % a part of a picture: trimmed on all sides, more below than above
+  \tornpaper[image=example-image-4x3,
+      image options={trim=20 30 20 10, clip}, seed=3]
+    (16,88) -- (162,94) -- (158,174) -- (20,178) -- cycle;
+  \tornpaper[style=label]
+    (112,80) -- (170,84) -- (168,104) -- (114,100) -- cycle;
+  \node[ink, font=\sffamily\bfseries\large] at (141,92) {all welcome};
+  \tornpaper[color=sea, seed=8] (38,56) circle (24);
+  \node[white, align=center, font=\sffamily\bfseries\large]
+    at (38,56) {10 to 17\\o'clock};
+  \tornpaper[color=white, seed=2]
+    (68,28) .. controls (96,22) and (140,36) .. (168,28)
+    -- (164,68) -- (72,72) -- cycle;
+  \node[ink, align=left, text width=80mm, font=\sffamily] at (118,49)
+    {Folding, printing and binding.\\
+     Bring your own scissors.};
+  \tornpaper[color=ink, torn={left,right}, seed=4]
+    (8,8) rectangle (172,18);
+  \node[white, font=\sffamily] at (90,13) {The old workshop, ground floor};
+\end{tikzpicture}
+\end{document}

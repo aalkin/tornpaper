@@ -1,0 +1,27 @@
+\input{regression-test}
+\documentclass{article}
+\usepackage{tornpaper}
+\input{tp-test}
+\tornpapersetup{images=never, torn=top}
+\begin{document}
+\START
+\TEST{rectangle: segment 2 is the top}{\Piece{(0,0) rectangle (40,20)}\Describe}
+\TEST{polygon}{\Piece{(0,0) -- (30,0) -- (30,20) -- (15,30) -- (0,20) -- cycle}\Describe}
+\TEST{the same polygon clockwise: numbers follow the path}{%
+  \Piece{(0,0) -- (0,20) -- (15,30) -- (30,20) -- (30,0) -- cycle}\Describe}
+\TEST{circle: partly torn segments}{\Piece{(0,0) circle (15)}\Describe}
+\TEST{curve}{\Piece{(0,0) .. controls (10,20) and (30,20) .. (40,0) -- cycle}\Describe}
+\TEST{rounded corners}{\Piece{[rounded corners=3mm] (0,0) rectangle (40,20)}\Describe}
+\TEST{rotated and scaled scope}{%
+  \setbox0\hbox{\begin{tikzpicture}[x=1mm,y=1mm]
+    \begin{scope}[rotate=90, scale=2]\tornpaper (0,0) rectangle (20,10);\end{scope}
+  \end{tikzpicture}}\Describe}
+\TEST{the picture is as large as the path}{%
+  \Size{\begin{tikzpicture}[x=1mm,y=1mm]\tornpaper (0,0) rectangle (40,20);\end{tikzpicture}}
+  \Size{\begin{tikzpicture}[x=1mm,y=1mm]\tornpaper (0,0) rectangle (40,20);
+    \path (0,0) -- (1,1);\end{tikzpicture}}}
+\TEST{open path}{\Piece{(0,0) -- (30,0) -- (30,20)}\Describe}
+\TEST{several parts}{\Piece{(0,0) rectangle (10,5) (20,0) rectangle (50,20)}\Describe}
+\TEST{no area}{\Piece{(0,0) -- (30,0)}}
+\TEST{outside a picture}{\setbox0\hbox{\tornpaper (0,0) rectangle (4,2);}}
+\END

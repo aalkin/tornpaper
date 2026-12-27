@@ -1,0 +1,67 @@
+This is a generated file for the l3build validation system.
+Don't change this file in any respect.
+============================================================
+TEST 1: one line: padding and a strut around it
+============================================================
+\g__tornpaper_grain_tornpaper-grain.jpg/483.69684pt_box=\box...
+<tornpaper-grain.jpg, id=4, 1505.625pt x 847.165pt>
+File: tornpaper-grain.jpg Graphic file (type jpg)
+<use tornpaper-grain.jpg>
+Package luatex.def Info: tornpaper-grain.jpg  used on input line ....
+(luatex.def)             Requested size: 483.69684pt x 272.15833pt.
+tornpaper: new object 1 (all, vector, 19.5300x16.2200)
+wd 55.56328pt, ht 25.4716pt, dp 20.67168pt
+============================================================
+============================================================
+TEST 2: baseline
+============================================================
+tornpaper: new object 2 (all, vector, 40.0000x19.2100)
+wd 113.81102pt, ht 25.4716pt, dp 29.18164pt
+wd 113.81102pt, ht 29.48163pt, dp 25.17162pt
+wd 113.81102pt, ht 54.65324pt, dp 0.0pt
+============================================================
+============================================================
+TEST 3: padding
+============================================================
+tornpaper: new object 3 (all, vector, 11.5300x8.2200)
+wd 32.80107pt, ht 14.0905pt, dp 9.29057pt
+============================================================
+============================================================
+TEST 4: width
+============================================================
+tornpaper: new object 4 (all, vector, 50.0000x16.2200)
+wd 142.26378pt, ht 25.4716pt, dp 20.67168pt
+============================================================
+============================================================
+TEST 5: natural width of paragraphs is limited by the line
+============================================================
+tornpaper: new object 5 (all, vector, 121.2500x19.8900)
+wd 345.0pt, ht 25.4716pt, dp 31.13164pt
+============================================================
+============================================================
+TEST 6: content that is torn has no padding and no strut
+============================================================
+tornpaper: new object 6 (under, vector, 30.0000x20.0000)
+tornpaper: new object 7 (over, vector, 30.0000x20.0000)
+wd 85.35826pt, ht 56.9055pt, dp 0.0pt
+============================================================
+============================================================
+TEST 7: environment with verbatim and a list
+============================================================
+tornpaper: new object 8 (all, vector, 60.0000x29.7500)
+done
+============================================================
+============================================================
+TEST 8: a box inside a box
+============================================================
+tornpaper: new object 9 (all, vector, 14.9300x16.2200)
+tornpaper: new object 10 (all, vector, 60.0000x28.2200)
+wd 170.71652pt, ht 42.54324pt, dp 37.74332pt
+============================================================
+============================================================
+TEST 9: paper colour of the content that is torn
+============================================================
+tornpaper: new object 11 (under, vector, 1.8600x1.5100)
+tornpaper: new object 12 (over, vector, 1.8600x1.5100)
+wd 5.28pt, ht 4.31pt, dp 0.0pt
+============================================================

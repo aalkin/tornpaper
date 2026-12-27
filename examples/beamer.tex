@@ -1,0 +1,43 @@
+% tornpaper in beamer.  Build: lualatex -shell-escape beamer
+\documentclass[aspectratio=169]{beamer}
+\usepackage{tornpaper}
+% no title page: these go into the PDF's properties
+\title{tornpaper on slides}
+\author{Anton Alkin}
+\definecolor{brick}{RGB}{190,44,36}
+\definecolor{ground}{RGB}{226,224,218}
+\setbeamercolor{background canvas}{bg=ground}
+\setbeamertemplate{navigation symbols}{}
+% the title of every frame sits on a strip torn at both ends
+\setbeamertemplate{frametitle}{%
+  \vspace{3mm}\hspace{1mm}%
+  \tornbox[color=brick, text color=white, torn={left,right}, padding=3mm]%
+    {\usebeamerfont{frametitle}\insertframetitle}}
+
+\begin{document}
+\begin{frame}{Torn paper on slides}
+  \begin{columns}
+    \begin{column}{0.48\textwidth}
+      \begin{itemize}[<+->]
+        \item each sheet is stored once
+        \item however many overlays show it
+        \item and however many frames
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      \tornbox[clip content, width=\linewidth]{%
+        \includegraphics[width=\linewidth]{example-image-16x10}}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{A shape of your own}
+  \centering
+  \begin{tikzpicture}
+    \tornpaper[color=white] (0,0) -- (6,0.3) -- (5.6,4) -- (0.3,3.7) -- cycle;
+    \node[align=center] at (3,2) {\Large any closed\\\Large TikZ path};
+    \tornpaper[color=brick, seed=8] (8.6,2) circle (1.7);
+    \node[white] at (8.6,2) {\bfseries new};
+  \end{tikzpicture}
+\end{frame}
+\end{document}

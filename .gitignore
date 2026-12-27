@@ -1,0 +1,16 @@
+build/
+*.aux
+*.log
+*.out
+*.toc
+*.nav
+*.snm
+*.ex
+__pycache__/
+# picture folders of the examples and the manual; a build makes them again
+tornpaper-*/
+*.zip
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+.DS_Store

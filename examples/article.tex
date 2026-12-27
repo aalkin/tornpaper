@@ -1,0 +1,44 @@
+% tornpaper in an article.  Build: lualatex -shell-escape article
+\documentclass{article}
+\usepackage[a5paper, margin=18mm]{geometry}
+\usepackage{tornpaper}
+\usepackage[hidelinks, pdftitle={tornpaper in an article},
+  pdfauthor={Anton Alkin}]{hyperref}
+\definecolor{ochre}{RGB}{236,190,70}
+\pagestyle{empty}
+\parindent0pt
+\parskip1ex
+\begin{document}
+\begin{center}
+\tornbox[color=ochre, padding=7mm]{\Large\bfseries\sffamily Field notes}
+\end{center}
+\bigskip
+
+The first page of the logbook is missing. What is left of it was found between
+the others, torn along the lower edge:
+
+\begin{center}
+\tornbox[clip content, torn=bottom]{%
+  \begin{minipage}{82mm}
+    \ttfamily\small\setlength\parindent{0pt}\setlength\parskip{0pt}%
+    \leftskip=1em\relax
+    \strut 14:02\ \ pressure steady at 1.01 bar\\
+    14:10\ \ second pump started\\
+    14:11\ \ noise from the left bearing\\
+    14:15\ \ stopped, cover opened\\
+    14:31\ \ cause found: the key was\\
+    \phantom{14:31}\ \ still inside the housing
+  \end{minipage}}
+\end{center}
+
+The note that lay on top of it was written later.
+
+\begin{tornpaperbox}[width=\linewidth, seed=3]
+\textbf{To whoever takes the next shift}
+
+\begin{itemize}
+  \item Check the housing before you close it.
+  \item The spare key hangs beside the door.
+\end{itemize}
+\end{tornpaperbox}
+\end{document}

@@ -1,0 +1,13 @@
+\input{regression-test}
+\documentclass[draft]{article}
+\usepackage{tornpaper}
+\input{tp-test}
+\input{tp-draft}
+\AddToHook{enddocument/end}{\END}
+\begin{document}
+\START
+\TEST{the option of the class: nothing is written or missed}{%
+  \tornbox{one}\par \Folder{tornpaper-draft}}
+\TEST{required: no error}{%
+  \tornbox[images=required, width=60mm]{two}\par}
+\end{document}

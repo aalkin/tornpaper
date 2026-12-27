@@ -1,0 +1,13 @@
+\input{regression-test}
+\documentclass[draft]{article}
+\usepackage[final]{tornpaper}
+\input{tp-test}
+\input{tp-draft}
+\begin{document}
+\START
+\TEST{-draftmode of the engine: nothing is written}{%
+  \draftmode=1 \Size{\tornbox[image folder=unwritten]{one}}\draftmode=0
+  \Folder{unwritten}}
+\TEST{final wins over the class: the spec file is written, the size is the same}{%
+  \Size{\tornbox{one}}\Folder{tornpaper-draft-final}}
+\END

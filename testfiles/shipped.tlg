@@ -1,0 +1,93 @@
+This is a generated file for the l3build validation system.
+Don't change this file in any respect.
+============================================================
+TEST 1: append, duplicates, groups, clear
+============================================================
+shipped: []
+shipped: [one|two]
+shipped: [one|two|my three]
+shipped: []
+shipped: [one|two]
+shipped: []
+============================================================
+============================================================
+TEST 2: found in a shipped folder
+============================================================
+\g__tornpaper_grain_tornpaper-grain.jpg/483.69684pt_box=\box...
+<tornpaper-grain.jpg, id=4, 1505.625pt x 847.165pt>
+File: tornpaper-grain.jpg Graphic file (type jpg)
+<use tornpaper-grain.jpg>
+Package luatex.def Info: tornpaper-grain.jpg  used on input line ....
+(luatex.def)             Requested size: 483.69684pt x 272.15833pt.
+tornpaper: new object 1 (all, vector, 31.0000x16.2200)
+<./ship-a/4ff7e6da9cb41751716e8640d548caa9-shadow.png, id=7, interpolate=true, 1.00375pt x 1.00375pt>
+File: ./ship-a/4ff7e6da9cb41751716e8640d548caa9-shadow.png Graphic file (type png)
+<use ./ship-a/4ff7e6da9cb41751716e8640d548caa9-shadow.png>
+Package luatex.def Info: ./ship-a/4ff7e6da9cb41751716e8640d548caa9-shadow.png  used on input line ....
+(luatex.def)             Requested size: 134.22787pt x 92.01749pt.
+<./ship-a/4ff7e6da9cb41751716e8640d548caa9-rim.png, id=8, 1.00375pt x 1.00375pt>
+File: ./ship-a/4ff7e6da9cb41751716e8640d548caa9-rim.png Graphic file (type png)
+<use ./ship-a/4ff7e6da9cb41751716e8640d548caa9-rim.png>
+Package luatex.def Info: ./ship-a/4ff7e6da9cb41751716e8640d548caa9-rim.png  used on input line ....
+(luatex.def)             Requested size: 134.22787pt x 92.01749pt.
+tornpaper: new object 2 (all, pictures, 31.0000x16.2200)
+ship-a: *-rim.png, *-shadow.png
+tornpaper-shipped: no folder
+============================================================
+============================================================
+TEST 3: required is satisfied
+============================================================
+============================================================
+============================================================
+TEST 4: rim and shadow from one folder
+============================================================
+tornpaper: new object 3 (all, vector, 32.0000x16.2200)
+<./ship c/536e15212cc89a027781272f13e18e15-shadow.png, id=11, interpolate=true, 1.00375pt x 1.00375pt>
+File: ./ship c/536e15212cc89a027781272f13e18e15-shadow.png Graphic file (type png)
+<use ./ship c/536e15212cc89a027781272f13e18e15-shadow.png>
+Package luatex.def Info: ./ship c/536e15212cc89a027781272f13e18e15-shadow.png  used on input line ....
+(luatex.def)             Requested size: 137.08379pt x 92.01749pt.
+<./ship c/536e15212cc89a027781272f13e18e15-rim.png, id=12, 1.00375pt x 1.00375pt>
+File: ./ship c/536e15212cc89a027781272f13e18e15-rim.png Graphic file (type png)
+<use ./ship c/536e15212cc89a027781272f13e18e15-rim.png>
+Package luatex.def Info: ./ship c/536e15212cc89a027781272f13e18e15-rim.png  used on input line ....
+(luatex.def)             Requested size: 137.08379pt x 92.01749pt.
+tornpaper: new object 4 (all, pictures, 32.0000x16.2200)
+ship-b: *-rim.png
+============================================================
+============================================================
+TEST 5: no shadow: the rim is enough
+============================================================
+tornpaper: new object 5 (all, vector, 33.0000x16.2200)
+<./ship-d/24b2abd7976c1f09343ac7572298c11a-rim.png, id=15, 1.00375pt x 1.00375pt>
+File: ./ship-d/24b2abd7976c1f09343ac7572298c11a-rim.png Graphic file (type png)
+<use ./ship-d/24b2abd7976c1f09343ac7572298c11a-rim.png>
+Package luatex.def Info: ./ship-d/24b2abd7976c1f09343ac7572298c11a-rim.png  used on input line ....
+(luatex.def)             Requested size: 128.51605pt x 80.59383pt.
+tornpaper: new object 6 (all, pictures, 33.0000x16.2200)
+============================================================
+============================================================
+TEST 6: the image folder comes first
+============================================================
+<own/4ff7e6da9cb41751716e8640d548caa9-shadow.png, id=17, interpolate=true, 1.00375pt x 1.00375pt>
+File: own/4ff7e6da9cb41751716e8640d548caa9-shadow.png Graphic file (type png)
+<use own/4ff7e6da9cb41751716e8640d548caa9-shadow.png>
+Package luatex.def Info: own/4ff7e6da9cb41751716e8640d548caa9-shadow.png  used on input line ....
+(luatex.def)             Requested size: 134.22787pt x 92.01749pt.
+<own/4ff7e6da9cb41751716e8640d548caa9-rim.png, id=18, 1.00375pt x 1.00375pt>
+File: own/4ff7e6da9cb41751716e8640d548caa9-rim.png Graphic file (type png)
+<use own/4ff7e6da9cb41751716e8640d548caa9-rim.png>
+Package luatex.def Info: own/4ff7e6da9cb41751716e8640d548caa9-rim.png  used on input line ....
+(luatex.def)             Requested size: 134.22787pt x 92.01749pt.
+tornpaper: new object 7 (all, pictures, 31.0000x16.2200)
+============================================================
+============================================================
+TEST 7: not found: as without the key
+============================================================
+tornpaper: new object 8 (all, vector, 34.0000x16.2200)
+ship-a: *-rim.png, *-shadow.png
+nowhere: no folder
+tornpaper-shipped: *.tpd
+missing: 1
+============================================================
+(shipped.aux)

@@ -1,0 +1,23 @@
+\input{regression-test}
+\documentclass{article}
+\usepackage{tornpaper}
+\input{tp-test}
+\directlua{shape = require("tp-shape")
+  function check(name, ok)
+    texio.write_nl(name .. ": " .. (ok and "yes" or "no"))
+  end}
+\begin{document}
+\START
+\TEST{narrow strips do not pinch}{%
+  \directlua{
+    check("80 x 6 mm keeps 1.3 mm of face", shape.strip(80, 6) > 1.3)
+    check("60 x 4 mm keeps 1.4 mm of face", shape.strip(60, 4) > 1.4)}}
+\TEST{small circles have no flat stretches}{%
+  \directlua{
+    check("radius 5 mm", shape.flat(5) < 10)
+    check("radius 7 mm", shape.flat(7) < 10)
+    check("radius 10 mm", shape.flat(10) < 10)}}
+\TEST{torn content stays inside its path}{%
+  \directlua{
+    check("0.2 mm to spare", shape.inset(60, 40) > 0.2)}}
+\END

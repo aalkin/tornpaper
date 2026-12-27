@@ -1,0 +1,33 @@
+\input{regression-test}
+\documentclass{article}
+\usepackage{tornpaper}
+\input{tp-test}
+\tornpapersetup{images=never}
+\def\Rect{(0,0) rectangle (40,20)}
+\newcommand\Try[2][\Rect]{\Piece[#2]{#1}\Compare{#2}}
+\begin{document}
+\START
+\TEST{what keeps the pictures}{%
+  \Piece{\Rect}\Remember
+  \Try{}
+  \Try{color=red}
+  \Try{grain=false}
+  \Try{grain image=example-image-a.png}
+  \Try{image=example-image}
+  \Piece{(13,7) rectangle (53,27)}\Compare{moved}
+}
+\TEST{what changes them}{%
+  \Try{seed=2}
+  \Try{rim width=2mm}
+  \Try{rim color=blue}
+  \Try{roughness=1.5}
+  \Try{fibres=2}
+  \Try{resolution=150}
+  \Try{shadow=false}
+  \Try{shadow shift={1mm,-1mm}}
+  \Try{shadow blur=2mm}
+  \Try{shadow opacity=0.2}
+  \Try{torn=top}
+  \Try[(0,0) rectangle (41,20)]{}
+}
+\END

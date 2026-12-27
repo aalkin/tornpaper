@@ -1,0 +1,35 @@
+\input{regression-test}
+\documentclass{article}
+\usepackage{tornpaper}
+\input{tp-test}
+\tornpapersetup{images=never}
+\def\Rect{(0,0) rectangle (40,20)}
+\begin{document}
+\START
+\TEST{one object for one piece}{%
+  \Piece{\Rect}
+  \Piece{\Rect}
+  \Piece{(50,50) rectangle (90,70)}
+}
+\TEST{one more for another colour}{\Piece[color=red]{\Rect}\Piece[color=red]{\Rect}}
+\TEST{boxes share too}{\Size{\tornbox[width=40mm]{a}}\Size{\tornbox[width=40mm]{b}}}
+\TEST{torn content: under and over}{%
+  \Size{\tornbox[clip content]{\rule{30mm}{20mm}}}
+  \Size{\tornbox[clip content]{\rule{30mm}{20mm}}}}
+\TEST{image options are part of what is stored}{%
+  \Piece[image=example-image]{\Rect}
+  \Piece[image=example-image]{\Rect}
+  \Piece[image=example-image, image options={trim=0 0 80 0, clip}]{\Rect}
+  \Piece[image=example-image, image options={trim=0 0 80 0, clip}]{\Rect}
+  \Piece[image=example-image, image options={angle=90}]{\Rect}
+  \Size{\tornbox[width=40mm, image=example-image,
+    image options={trim=0 0 80 0, clip}]{c}}}
+\TEST{and so are picture and width of the grain}{%
+  \Piece[grain image=example-image-a.png]{\Rect}
+  \Piece[grain image=example-image-a.png]{\Rect}
+  \Piece[grain image=example-image-a.png, grain width=20mm]{\Rect}
+  \Piece[grain image=]{\Rect}
+  \Piece[grain=false, color=blue]{\Rect}
+  \Piece[grain=false, color=blue, grain image=example-image-a.png]{\Rect}}
+\TEST{a wrong width}{\Piece[grain width=0pt]{\Rect}}
+\END
