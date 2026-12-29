@@ -37,16 +37,18 @@ The package was tested on macOS only. Windows and Linux are untested.
 ## Installation
 
 Put `tornpaper.sty`, `tornpaper.lua`, `tornpaper.py` and `tornpaper-grain.jpg`
-beside your document, or run `l3build install` to copy them into your own TeX
-tree.
+beside your document. From a copy of the GitHub repository, `l3build install`
+puts them into your own TeX tree.
 
 ## Documentation
 
-The manual is `doc/tornpaper.pdf` (source `doc/tornpaper.tex`). The GitHub
-repository also has an `examples/` folder, with an article, a beamer
-presentation and a TikZ poster.
+The manual is `tornpaper.pdf` (source `tornpaper.tex`), in the folder `doc/` of
+the GitHub repository. The repository also has an `examples/` folder, with an
+article, a beamer presentation and a TikZ poster.
 
 ## Tests
+
+The tests are in the GitHub repository only.
 
 ```sh
 l3build check                       # LaTeX side, without Python
@@ -66,7 +68,12 @@ it.
 
 ## Licence
 
-Copyright (C) 2026 Anton Alkin. LaTeX Project Public License 1.3c or later.
+Copyright (C) 2026 Anton Alkin. This work may be distributed and/or modified
+under the conditions of the LaTeX Project Public License, version 1.3c or
+later, <https://www.latex-project.org/lppl.txt>. It has the maintenance status
+`maintained`; the Current Maintainer is Anton Alkin.
+
 The work consists of `tornpaper.sty`, `tornpaper.lua`, `tornpaper.py`,
-`tornpaper-grain.jpg` (a computed picture), `build.lua`, the manual, the
-examples and the tests.
+`tornpaper-grain.jpg` (a computed picture) and the manual, and in the GitHub
+repository also `build.lua`, the examples and the tests. Pictures that the
+package makes for your documents are yours; the licence does not apply to them.

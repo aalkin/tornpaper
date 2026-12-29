@@ -8,7 +8,7 @@ unpackfiles  = { }
 typesetfiles = { "tornpaper.tex" }
 docfiledir   = "doc"
 docfiles     = { "tornpaper.tex", "tornpaper.pdf" }
-textfiles    = { "README.md", "LICENSE.md", "CHANGELOG.md" }
+textfiles    = { "README.md", "CHANGELOG.md" }
 binaryfiles  = { "*.pdf", "*.zip", "*.jpg" }
 
 checkengines = { "luatex" }
@@ -26,19 +26,7 @@ end
 typesetexe   = "lualatex"
 typesetopts  = "-interaction=nonstopmode -shell-escape"
 
--- The CTAN archive keeps the folders of the repository (doc, testfiles), and
--- holds the tests with this file, so that they can be run from it.
-flatten      = false
-excludefiles = { "*~" }
-local copymain = copyctan
-function copyctan()
-  copymain()
-  local top = ctandir .. "/" .. ctanpkg
-  mkdir(top .. "/testfiles")
-  mkdir(top .. "/testfiles/support")
-  cp("*.lvt", "testfiles", top .. "/testfiles")
-  cp("*.tlg", "testfiles", top .. "/testfiles")
-  cp("*.py", "testfiles", top .. "/testfiles")
-  cp("*", "testfiles/support", top .. "/testfiles/support")
-  cp("build.lua", ".", top)
-end
+-- The CTAN archive, as CTAN asks for it: all files at the top level, without
+-- the licence file, the tests and this file.  They stay in the repository.
+flatten      = true
+excludefiles = { "*~", ".DS_Store" }
