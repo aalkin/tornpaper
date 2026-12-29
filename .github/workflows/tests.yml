@@ -1,0 +1,39 @@
+name: Tests
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install TeX Live
+        uses: zauguin/install-texlive@v4
+        with:
+          packages: scheme-basic l3build pgf varwidth xcolor mwe
+
+      - name: Install Ghostscript
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ghostscript
+
+      - name: Package tests (without Python)
+        run: l3build check
+
+      - name: Show the differences
+        if: failure()
+        run: cat build/test/*.diff || true
+
+      - name: Tests of the picture generator
+        run: python3 testfiles/test_generator.py
+
+      # The pictures are made during the build; a missing one is an error.
+      - name: Build an example with its pictures
+        run: >
+          lualatex -shell-escape -halt-on-error -interaction=nonstopmode -jobname=example
+          '\AddToHook{package/tornpaper/after}{\tornpapersetup{images=required}}\input{examples/tikz}'

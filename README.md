@@ -48,7 +48,8 @@ article, a beamer presentation and a TikZ poster.
 
 ## Tests
 
-The tests are in the GitHub repository only.
+The tests are in the GitHub repository only. They run there on Linux for every
+pull request.
 
 ```sh
 l3build check                       # LaTeX side, without Python
