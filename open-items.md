@@ -30,4 +30,4 @@ Issues and requests. A new item gets the next number; a closed one is removed.
 
 ## Not checked
 
-- Linux and Windows; Preview itself, Acrobat, viewers in a browser, print.
+- Windows; Preview itself, Acrobat, viewers in a browser, print.

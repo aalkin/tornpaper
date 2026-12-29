@@ -32,7 +32,7 @@ by hand with the command that the package prints. They stay in the folder
 nor Python. Without them the package draws a plain vector rim, so a document
 always builds. In draft mode nothing is made at all.
 
-The package was tested on macOS only. Windows and Linux are untested.
+The package is tested on macOS and Linux. Windows is untested.
 
 ## Installation
 
